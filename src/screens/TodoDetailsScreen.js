@@ -1,98 +1,165 @@
-import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import React, { useState } from "react";
+import { View, Text, TextInput, Button, TouchableOpacity, Alert } from "react-native";
+import { useDispatch } from "react-redux";
+import { removeTodo, updateTodo } from "../store/todosSlice";
+import AppBar from "../components/AppBar";
 
-export default function TodoDetailsScreen({ route }) {
-  const { id, title, description } = route.params;
+export default function TodoDetailsScreen({ route, navigation }) {
+    const { id, title: initialTitle } = route.params;
+    const dispatch = useDispatch();
+    const [title, setTitle] = useState(initialTitle);
+    const [isEditing, setIsEditing] = useState(false);
 
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>📄 Détails de la tâche</Text>
-      
-      <View style={styles.detailsCard}>
-        <View style={styles.detailRow}>
-          <Text style={styles.label}>ID :</Text>
-          <Text style={styles.value}>#{id}</Text>
+    const handleDelete = () => {
+        Alert.alert(
+            "Supprimer la tâche",
+            "Êtes-vous sûr de vouloir supprimer cette tâche ?",
+            [
+                { text: "Annuler", style: "cancel" },
+                { 
+                    text: "Supprimer", 
+                    style: "destructive",
+                    onPress: () => {
+                        dispatch(removeTodo(id));
+                        navigation.goBack();
+                    }
+                }
+            ]
+        );
+    };
+
+    const handleSave = () => {
+        if (title.trim()) {
+            dispatch(updateTodo({ id, title }));
+            setIsEditing(false);
+            Alert.alert("Succès", "Tâche mise à jour avec succès");
+        }
+    };
+
+    return (
+        <View style={{ flex: 1 }}>
+            <AppBar 
+                title="Détails de la tâche" 
+                showBackButton={true}
+                onBackPress={() => navigation.goBack()}
+            />
+            
+            <View style={{ padding: 20 }}>
+                <View style={{ marginBottom: 20 }}>
+                    <Text style={{ fontSize: 16, marginBottom: 8, color: "#666" }}>
+                        ID de la tâche
+                    </Text>
+                    <Text style={{ 
+                        fontSize: 18, 
+                        fontWeight: "bold",
+                        backgroundColor: "#f0f0f0",
+                        padding: 12,
+                        borderRadius: 8
+                    }}>
+                        {id}
+                    </Text>
+                </View>
+
+                <View style={{ marginBottom: 20 }}>
+                    <Text style={{ fontSize: 16, marginBottom: 8, color: "#666" }}>
+                        Titre de la tâche
+                    </Text>
+                    {isEditing ? (
+                        <TextInput
+                            value={title}
+                            onChangeText={setTitle}
+                            style={{
+                                fontSize: 18,
+                                borderWidth: 1,
+                                borderColor: "#007AFF",
+                                padding: 12,
+                                borderRadius: 8,
+                                backgroundColor: "white"
+                            }}
+                            autoFocus={true}
+                        />
+                    ) : (
+                        <Text style={{ 
+                            fontSize: 18, 
+                            fontWeight: "bold",
+                            backgroundColor: "#f0f0f0",
+                            padding: 12,
+                            borderRadius: 8
+                        }}>
+                            {title}
+                        </Text>
+                    )}
+                </View>
+
+                <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 20 }}>
+                    {isEditing ? (
+                        <>
+                            <TouchableOpacity
+                                onPress={() => {
+                                    setTitle(initialTitle);
+                                    setIsEditing(false);
+                                }}
+                                style={{
+                                    backgroundColor: "#8E8E93",
+                                    padding: 15,
+                                    borderRadius: 8,
+                                    flex: 1,
+                                    marginRight: 10
+                                }}
+                            >
+                                <Text style={{ color: "white", textAlign: "center", fontWeight: "bold" }}>
+                                    Annuler
+                                </Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                onPress={handleSave}
+                                style={{
+                                    backgroundColor: "#34C759",
+                                    padding: 15,
+                                    borderRadius: 8,
+                                    flex: 1,
+                                    marginLeft: 10
+                                }}
+                            >
+                                <Text style={{ color: "white", textAlign: "center", fontWeight: "bold" }}>
+                                    Enregistrer
+                                </Text>
+                            </TouchableOpacity>
+                        </>
+                    ) : (
+                        <>
+                            <TouchableOpacity
+                                onPress={() => setIsEditing(true)}
+                                style={{
+                                    backgroundColor: "#007AFF",
+                                    padding: 15,
+                                    borderRadius: 8,
+                                    flex: 1,
+                                    marginRight: 10
+                                }}
+                            >
+                                <Text style={{ color: "white", textAlign: "center", fontWeight: "bold" }}>
+                                    Modifier
+                                </Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                onPress={handleDelete}
+                                style={{
+                                    backgroundColor: "#FF3B30",
+                                    padding: 15,
+                                    borderRadius: 8,
+                                    flex: 1,
+                                    marginLeft: 10
+                                }}
+                            >
+                                <Text style={{ color: "white", textAlign: "center", fontWeight: "bold" }}>
+                                    Supprimer
+                                </Text>
+                            </TouchableOpacity>
+                        </>
+                    )}
+                </View>
+            </View>
         </View>
-        
-        <View style={styles.detailRow}>
-          <Text style={styles.label}>Titre :</Text>
-          <Text style={styles.value}>{title}</Text>
-        </View>
-        
-        <View style={[styles.detailRow, styles.descriptionRow]}>
-          <Text style={styles.label}>Description :</Text>
-          <Text style={styles.description}>{description || "Aucune description"}</Text>
-        </View>
-      </View>
-      
-      <View style={styles.statusContainer}>
-        <Text style={styles.status}>✅ Tâche active</Text>
-      </View>
-    </View>
-  );
+    );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: '#f9f9f9',
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 25,
-    color: '#333',
-    textAlign: 'center',
-  },
-  detailsCard: {
-    backgroundColor: 'white',
-    padding: 20,
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  detailRow: {
-    flexDirection: 'row',
-    marginBottom: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-    paddingBottom: 10,
-  },
-  descriptionRow: {
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-  },
-  label: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#666',
-    width: 100,
-  },
-  value: {
-    fontSize: 18,
-    color: '#333',
-    flex: 1,
-  },
-  description: {
-    fontSize: 16,
-    color: '#555',
-    marginTop: 5,
-    lineHeight: 22,
-  },
-  statusContainer: {
-    marginTop: 25,
-    padding: 15,
-    backgroundColor: '#e8f5e9',
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  status: {
-    fontSize: 16,
-    color: '#2e7d32',
-    fontWeight: '500',
-  },
-});

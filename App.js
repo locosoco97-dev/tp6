@@ -2,6 +2,8 @@ import 'react-native-gesture-handler';  // ⚠️ MUST BE FIRST, BEFORE ANYTHING
 import React, { useContext } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { View, ActivityIndicator, StyleSheet } from "react-native";
+import { Provider } from "react-redux";  // IMPORT REDUX PROVIDER
+import { store } from "./src/store/store";  // IMPORT STORE
 import AuthProvider, { AuthContext } from "./src/context/AuthContext";
 import AppDrawer from "./src/navigations/AppDrawer";
 import LoginScreen from "./src/screens/LoginScreen";
@@ -19,16 +21,20 @@ function RootNavigator() {
   //   );
   // }
 
-  return user ? <AppDrawer /> : <LoginScreen />;
+  return (
+    <NavigationContainer>
+      {user ? <AppDrawer /> : <LoginScreen />}
+    </NavigationContainer>
+  );
 }
 
 export default function App() {
   return (
-    <AuthProvider>
-      <NavigationContainer>
+    <Provider store={store}>  {/* ENVELOPPEZ TOUT AVEC REDUX PROVIDER */}
+      <AuthProvider>
         <RootNavigator />
-      </NavigationContainer>
-    </AuthProvider>
+      </AuthProvider>
+    </Provider>
   );
 }
 
